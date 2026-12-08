@@ -8,6 +8,13 @@
       "when": 1793039819162,
       "tag": "0000_create_otc_intelligence_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796766727441,
+      "tag": "0001_restrict_access_to_team_members",
+      "breakpoints": true
     }
   ]
 }
