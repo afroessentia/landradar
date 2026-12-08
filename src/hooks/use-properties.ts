@@ -1,4 +1,4 @@
-import { isPriceFiltered } from "@/lib/filters-url";
+import { isPriceFiltered, visiblePhases } from "@/lib/filters-url";
 import { useEffect } from "react";
 import {
   keepPreviousData,
@@ -23,7 +23,7 @@ const db = supabase as any;
 export const propertyKeys = {
   all: ["properties"] as const,
   list: (f: PropertyFilters) => ["properties", "list", f] as const,
-  metrics: ["properties", "metrics"] as const,
+  metrics: (showPending: boolean) => ["properties", "metrics", showPending] as const,
   counties: ["counties"] as const,
 };
 
@@ -116,12 +116,15 @@ export interface Metrics {
   listed: number;
 }
 
-export function useMetrics() {
+export function useMetrics(showPending = false) {
   const query = useQuery({
-    queryKey: propertyKeys.metrics,
+    queryKey: propertyKeys.metrics(showPending),
     queryFn: async (): Promise<Metrics> => {
       const head = () =>
-        db.from("otc_properties").select("id", { count: "exact", head: true });
+        db
+          .from("otc_properties")
+          .select("id, counties_states!inner(phase)", { count: "exact", head: true })
+          .in("counties_states.phase", visiblePhases(showPending));
       const res = await Promise.all([
         head().lt("otc_price", 600).eq("status", "new_detected"),
         head().eq("status", "due_diligence"),

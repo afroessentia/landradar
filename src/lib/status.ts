@@ -65,10 +65,8 @@ export const REJECTION_REASONS: { value: RejectionReason; label: string }[] = [
 ];
 
 export const STATE_NAMES: Record<UsState, string> = {
-  AR: "Arkansas",
   MS: "Mississippi",
-  AL: "Alabama",
   FL: "Florida",
-  NM: "New Mexico",
   AZ: "Arizona",
+  MI: "Michigan",
 };

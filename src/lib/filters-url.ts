@@ -8,7 +8,7 @@ import {
 } from "@/types/property";
 
 export const SORTABLE: PropertySortBy[] = ["est_margin", "otc_price", "acreage", "created_at"];
-export const ALL_STATES: UsState[] = ["AR", "MS", "AL", "FL", "NM", "AZ"];
+export const ALL_STATES: UsState[] = ["MS", "FL", "AZ", "MI"];
 export const PRICE_MIN = 0;
 export const PRICE_MAX = 3000;
 
@@ -26,6 +26,11 @@ export function isPriceFiltered(f: Pick<PropertyFilters, "minPrice" | "maxPrice"
 /** Atalho que bate exatamente com a faixa atual, ou null. */
 export function activePricePreset(f: Pick<PropertyFilters, "minPrice" | "maxPrice">): string | null {
   return PRICE_PRESETS.find((p) => p.min === f.minPrice && p.max === f.maxPrice)?.id ?? null;
+}
+
+/** Fases de condado visíveis (phase2 nunca). */
+export function visiblePhases(showPending: boolean): ("active" | "pending")[] {
+  return showPending ? ["active", "pending"] : ["active"];
 }
 
 /** Remove da seleção os condados que não pertencem aos estados escolhidos. */
@@ -49,6 +54,7 @@ export interface FilterSearch {
   states?: string | undefined;
   gps?: number | undefined;
   fav?: number | undefined;
+  pending?: number | undefined;
   q?: string | undefined;
   page?: number | undefined;
   sortBy?: string | undefined;
@@ -84,6 +90,7 @@ export function validateFilterSearch(raw: Record<string, unknown>): FilterSearch
   if (states.length) out.states = states.join(",");
   if (String(raw["gps"]) === "1") out.gps = 1;
   if (String(raw["fav"]) === "1") out.fav = 1;
+  if (String(raw["pending"]) === "1") out.pending = 1;
   const q = raw["q"] == null ? "" : String(raw["q"]);
   if (q.trim()) out.q = q;
   const page = numOr(raw["page"]);
@@ -109,6 +116,7 @@ export function searchToFilters(s: FilterSearch): PropertyFilters {
     minAcreage: s.minAcreage ?? DEFAULT_FILTERS.minAcreage,
     onlyWithGps: s.gps === 1,
     onlyFavorites: s.fav === 1,
+    showPending: s.pending === 1,
     search: s.q ?? "",
     page: s.page && s.page > 1 ? s.page - 1 : 0,
     sortBy: (s.sortBy as PropertySortBy) ?? DEFAULT_FILTERS.sortBy,
@@ -129,6 +137,7 @@ export function filtersToSearch(f: PropertyFilters): FilterSearch {
   if (f.counties.length) out.counties = f.counties.join(",");
   if (f.onlyWithGps) out.gps = 1;
   if (f.onlyFavorites) out.fav = 1;
+  if (f.showPending) out.pending = 1;
   if (f.search.trim()) out.q = f.search;
   if (f.page > 0) out.page = f.page + 1;
   if (f.sortBy !== DEFAULT_FILTERS.sortBy || f.sortDir !== DEFAULT_FILTERS.sortDir) {

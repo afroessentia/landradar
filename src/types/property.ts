@@ -7,7 +7,9 @@ export type PropertyStatus =
   | "sold"
   | "rejected";
 
-export type UsState = "AR" | "MS" | "AL" | "FL" | "NM" | "AZ";
+export type UsState = "MS" | "FL" | "AZ" | "MI";
+
+export type CountyPhase = "active" | "pending" | "phase2";
 
 /** null = não verificado */
 export type ChecklistValue = true | false | null;
@@ -27,6 +29,7 @@ export interface County {
   gis_url_template: string | null;
   apify_task_id: string | null;
   is_active: boolean;
+  phase: CountyPhase;
 }
 
 /** Formato da view v_properties */
@@ -70,6 +73,8 @@ export interface PropertyFilters {
   onlyWithGps: boolean;
   statuses: PropertyStatus[];
   onlyFavorites: boolean;
+  /** inclui condados com phase=pending (phase2 nunca aparece) */
+  showPending: boolean;
   /** busca em parcel_id e county_name */
   search: string;
   sortBy: PropertySortBy;
@@ -97,6 +102,7 @@ export const DEFAULT_FILTERS: PropertyFilters = {
   onlyWithGps: false,
   statuses: ALL_STATUSES.filter((s) => s !== "rejected" && s !== "sold"),
   onlyFavorites: false,
+  showPending: false,
   search: "",
   sortBy: "est_margin",
   sortDir: "desc",

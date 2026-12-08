@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { useCounties } from "@/hooks/use-properties";
-import { ALL_STATES, PRICE_MAX, PRICE_MIN, PRICE_PRESETS, activePricePreset, pruneCounties } from "@/lib/filters-url";
+import { ALL_STATES, PRICE_MAX, PRICE_MIN, PRICE_PRESETS, activePricePreset, pruneCounties, visiblePhases } from "@/lib/filters-url";
 import { STATE_NAMES, STATUS_META } from "@/lib/status";
 import { cn } from "@/lib/utils";
 import { ALL_STATUSES, type PropertyFilters } from "@/types/property";
@@ -53,7 +53,9 @@ export function FiltersPanel({
   const fmt = (n: number) => `$${n.toLocaleString("en-US")}`;
 
   const { data: allCounties = [] } = useCounties();
-  const activeCounties = allCounties.filter((c) => c.is_active);
+  const phases: string[] = visiblePhases(filters.showPending);
+  const activeCounties = allCounties.filter((c) => c.is_active && phases.includes(c.phase));
+  const shownStates = ALL_STATES.filter((s) => activeCounties.some((c) => c.state === s));
   const visibleCounties = filters.states.length
     ? activeCounties.filter((c) => filters.states.includes(c.state))
     : activeCounties;
@@ -78,8 +80,27 @@ export function FiltersPanel({
       </Section>
 
       <Section title="Estado">
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <Label htmlFor="f-pending" className="text-xs text-foreground">Mostrar pendentes</Label>
+          <Switch
+            id="f-pending"
+            checked={filters.showPending}
+            onCheckedChange={(v) => {
+              const ph: string[] = visiblePhases(v);
+              const ok = allCounties.filter((c) => c.is_active && ph.includes(c.phase));
+              const okStates = new Set(ok.map((c) => c.state));
+              const okIds = new Set(ok.map((c) => c.id));
+              onChange({
+                showPending: v,
+                states: filters.states.filter((s) => okStates.has(s)),
+                counties: filters.counties.filter((id) => okIds.has(id)),
+              });
+            }}
+          />
+        </div>
         <div className="grid grid-cols-2 gap-1">
-          {ALL_STATES.map((s) => (
+          {shownStates.length === 0 && <span className="col-span-2 text-xs text-muted-foreground">Nenhum estado ativo.</span>}
+          {shownStates.map((s) => (
             <label key={s} className="flex cursor-pointer items-center gap-2 rounded px-1 py-0.5 hover:bg-muted/40">
               <Checkbox
                 checked={filters.states.includes(s)}

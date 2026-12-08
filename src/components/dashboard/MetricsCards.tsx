@@ -30,7 +30,7 @@ export function MetricsCards({
   filters: PropertyFilters;
   onChange: (patch: Partial<PropertyFilters>) => void;
 }) {
-  const { data, isLoading } = useMetrics();
+  const { data, isLoading } = useMetrics(filters.showPending);
 
   function click(c: CardDef) {
     if (isActive(c, filters)) {

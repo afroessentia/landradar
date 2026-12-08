@@ -61,7 +61,7 @@ describe("faixa de preço e condados", () => {
     expect(_caf({ ..._DF, counties: [C1] })).toBe(1);
   });
   it("desmarcar estado remove os condados dele", () => {
-    const list = [{ id: C1, state: "AR" as const }, { id: C2, state: "FL" as const }];
+    const list = [{ id: C1, state: "MS" as const }, { id: C2, state: "FL" as const }];
     expect(pruneCounties([C1, C2], ["FL"], list)).toEqual([C2]);
     expect(pruneCounties([C1, C2], [], list)).toEqual([C1, C2]);
   });

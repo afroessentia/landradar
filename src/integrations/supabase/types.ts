@@ -21,6 +21,7 @@ export type Database = {
           gis_url_template: string | null
           id: string
           is_active: boolean
+          phase: string
           portal_buy_url: string | null
           state: Database["public"]["Enums"]["us_state"]
         }
@@ -31,6 +32,7 @@ export type Database = {
           gis_url_template?: string | null
           id?: string
           is_active?: boolean
+          phase?: string
           portal_buy_url?: string | null
           state: Database["public"]["Enums"]["us_state"]
         }
@@ -40,6 +42,7 @@ export type Database = {
           gis_url_template?: string | null
           id?: string
           is_active?: boolean
+          phase?: string
           portal_buy_url?: string | null
           state?: Database["public"]["Enums"]["us_state"]
         }
@@ -205,7 +208,7 @@ export type Database = {
         | "listed_for_sale"
         | "sold"
         | "rejected"
-      us_state: "AR" | "MS" | "AL" | "FL" | "NM" | "AZ"
+      us_state: "AR" | "MS" | "AL" | "FL" | "NM" | "AZ" | "MI"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -343,7 +346,7 @@ export const Constants = {
         "sold",
         "rejected",
       ],
-      us_state: ["AR", "MS", "AL", "FL", "NM", "AZ"],
+      us_state: ["AR", "MS", "AL", "FL", "NM", "AZ", "MI"],
     },
   },
 } as const
