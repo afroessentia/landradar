@@ -24,6 +24,7 @@ export type Database = {
           portal_buy_url: string | null
           state: Database["public"]["Enums"]["us_state"]
         }
+        ComputedFields: never
         Insert: {
           apify_task_id?: string | null
           county_name: string
@@ -50,7 +51,7 @@ export type Database = {
           county_state_id: string
           created_at: string
           direct_buy_url: string | null
-          due_diligence_checklist: Json
+          due_diligence_checklist: NonNullable<Json>
           favorite: boolean
           id: string
           latitude: number | null
@@ -67,12 +68,13 @@ export type Database = {
           target_sale_price: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           acreage?: number | null
           county_state_id: string
           created_at?: string
           direct_buy_url?: string | null
-          due_diligence_checklist?: Json
+          due_diligence_checklist?: NonNullable<Json>
           favorite?: boolean
           id?: string
           latitude?: number | null
@@ -94,7 +96,7 @@ export type Database = {
           county_state_id?: string
           created_at?: string
           direct_buy_url?: string | null
-          due_diligence_checklist?: Json
+          due_diligence_checklist?: NonNullable<Json>
           favorite?: boolean
           id?: string
           latitude?: number | null
@@ -152,6 +154,7 @@ export type Database = {
           target_sale_price: number | null
           updated_at: string | null
         }
+        ComputedFields: never
         Relationships: [
           {
             foreignKeyName: "otc_properties_county_state_id_fkey"
