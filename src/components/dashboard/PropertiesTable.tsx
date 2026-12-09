@@ -8,6 +8,7 @@ import {
   RotateCw,
   Satellite,
   ShoppingCart,
+  ExternalLink,
   Star,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -41,6 +42,12 @@ export function copyParcel(id: string) {
     .catch(() => toast.error("Não foi possível copiar"));
 }
 
+/** URL de compra: direct_buy_url ?? portal; generic=true quando é o portal do condado. */
+export function buyLink(p: Property): { href: string | null; generic: boolean } {
+  const href = p.direct_buy_url ?? p.portal_buy_url;
+  return { href, generic: !!href && href === p.portal_buy_url };
+}
+
 export function Margin({ p }: { p: Property }) {
   if (p.otc_price == null || p.est_margin == null) return <span className="text-muted-foreground">-</span>;
   const pct = p.otc_price > 0 ? (p.est_margin / p.otc_price) * 100 : null;
@@ -72,7 +79,7 @@ export function ActionIcon({
   label: string;
   disabledHint: string;
   href?: string | null;
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
 }) {
   const disabled = !onClick && !href;
   const cls = "h-7 w-7 text-muted-foreground hover:text-primary";
@@ -102,17 +109,34 @@ export function ActionIcon({
   );
 }
 
+function BuyIcon({ p }: { p: Property }) {
+  const { href, generic } = buyLink(p);
+  if (!generic) return <ActionIcon icon={ShoppingCart} label="Comprar/Aplicar" disabledHint="Sem link de compra" href={href} />;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span onClick={(e) => e.stopPropagation()} className="inline-flex">
+          <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-primary" asChild>
+            <a href={href!} target="_blank" rel="noopener noreferrer" aria-label="Comprar/Aplicar" onClick={() => copyParcel(p.parcel_id)}>
+              <ShoppingCart className="h-4 w-4" />
+            </a>
+          </Button>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>Link genérico: Parcel ID copiado</TooltipContent>
+    </Tooltip>
+  );
+}
+
 function Actions({ p, onDD }: { p: Property; onDD: () => void }) {
   return (
     <div className="flex items-center gap-0.5">
       <ActionIcon icon={MapIcon} label="Abrir GIS" disabledHint="GIS não configurado para este condado" href={p.gis_url} />
       <ActionIcon icon={Satellite} label="Satélite / GPS" disabledHint="Sem coordenadas" href={p.satellite_url} />
-      <ActionIcon
-        icon={ShoppingCart}
-        label="Comprar oficial"
-        disabledHint="Sem link de compra"
-        href={p.direct_buy_url ?? p.portal_buy_url}
-      />
+      {p.source_detail_url && (
+        <ActionIcon icon={ExternalLink} label="Ver lote na fonte" disabledHint="" href={p.source_detail_url} />
+      )}
+      <BuyIcon p={p} />
       <ActionIcon icon={ClipboardCheck} label="Due Diligence" disabledHint="" onClick={onDD} />
     </div>
   );

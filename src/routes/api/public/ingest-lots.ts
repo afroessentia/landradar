@@ -99,7 +99,8 @@ export const Route = createFileRoute("/api/public/ingest-lots")({
             otc_price: num(it.otc_price),
             latitude: inRange(num(it.latitude), -90, 90),
             longitude: inRange(num(it.longitude), -180, 180),
-            direct_buy_url: txt(it.direct_buy_url) ?? county.portal_buy_url,
+            direct_buy_url: txt(it.direct_buy_url),
+            source_detail_url: txt(it.details_url ?? it.source_detail_url),
             raw_payload: it,
           });
         }

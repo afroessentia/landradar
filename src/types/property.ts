@@ -47,6 +47,7 @@ export interface Property {
   latitude: number | null;
   longitude: number | null;
   direct_buy_url: string | null;
+  source_detail_url: string | null;
   status: PropertyStatus;
   rejection_reason: string | null;
   due_diligence_checklist: DueDiligenceChecklist;

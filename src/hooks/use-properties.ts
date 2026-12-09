@@ -29,6 +29,7 @@ export const propertyKeys = {
 
 /** Aplica os filtros (exceto preço) a um builder de v_properties. */
 function applyBaseFilters(q: any, f: PropertyFilters) {
+  q = q.in("phase", visiblePhases(f.showPending));
   if (f.states.length) q = q.in("state", f.states);
   if (f.counties.length) q = q.in("county_state_id", f.counties);
   if (f.statuses.length) q = q.in("status", f.statuses);

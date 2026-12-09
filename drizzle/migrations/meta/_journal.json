@@ -22,6 +22,20 @@
       "when": 1796769486418,
       "tag": "0002_add_mi_state_and_county_phase",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796813188480,
+      "tag": "0003_add_source_detail_url",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796813216812,
+      "tag": "0004_add_phase_to_v_properties",
+      "breakpoints": true
     }
   ]
 }

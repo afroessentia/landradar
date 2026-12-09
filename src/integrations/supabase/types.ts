@@ -66,6 +66,7 @@ export type Database = {
           parcel_id: string
           raw_payload: Json | null
           rejection_reason: string | null
+          source_detail_url: string | null
           status: Database["public"]["Enums"]["property_status"]
           subdivision: string | null
           target_sale_price: number | null
@@ -89,6 +90,7 @@ export type Database = {
           parcel_id: string
           raw_payload?: Json | null
           rejection_reason?: string | null
+          source_detail_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
           subdivision?: string | null
           target_sale_price?: number | null
@@ -111,6 +113,7 @@ export type Database = {
           parcel_id?: string
           raw_payload?: Json | null
           rejection_reason?: string | null
+          source_detail_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
           subdivision?: string | null
           target_sale_price?: number | null
@@ -166,10 +169,12 @@ export type Database = {
           notes: string | null
           otc_price: number | null
           parcel_id: string | null
+          phase: string | null
           portal_buy_url: string | null
           raw_payload: Json | null
           rejection_reason: string | null
           satellite_url: string | null
+          source_detail_url: string | null
           state: Database["public"]["Enums"]["us_state"] | null
           status: Database["public"]["Enums"]["property_status"] | null
           subdivision: string | null

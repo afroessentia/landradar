@@ -20,7 +20,7 @@ import {
   type PropertyPatch,
   type PropertyStatus,
 } from "@/types/property";
-import { Margin, Price, StatusSelect, copyParcel, place } from "@/components/dashboard/PropertiesTable";
+import { Margin, Price, StatusSelect, copyParcel, place, buyLink } from "@/components/dashboard/PropertiesTable";
 
 const ITEMS: { key: keyof DueDiligenceChecklist; label: string; reject: RejectionReason }[] = [
   { key: "road_access", label: "Acesso legal por estrada", reject: "no_legal_road_access" },
@@ -104,7 +104,7 @@ function Field({
   );
 }
 
-function Shortcut({ href, label, icon: Icon, hint }: { href: string | null; label: string; icon: typeof MapIcon; hint: string }) {
+function Shortcut({ href, label, icon: Icon, hint, onClick, tip }: { href: string | null; label: string; icon: typeof MapIcon; hint: string; onClick?: () => void; tip?: string }) {
   if (!href)
     return (
       <Tooltip>
@@ -118,12 +118,19 @@ function Shortcut({ href, label, icon: Icon, hint }: { href: string | null; labe
         <TooltipContent>{hint}</TooltipContent>
       </Tooltip>
     );
-  return (
+  const btn = (
     <Button variant="outline" size="sm" className="h-8 w-full justify-start" asChild>
-      <a href={href} target="_blank" rel="noopener noreferrer">
+      <a href={href} target="_blank" rel="noopener noreferrer" onClick={onClick}>
         <Icon className="h-4 w-4" /> {label} <ExternalLink className="ml-auto h-3 w-3 opacity-60" />
       </a>
     </Button>
+  );
+  if (!tip) return btn;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>{btn}</TooltipTrigger>
+      <TooltipContent>{tip}</TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -366,7 +373,15 @@ export function DueDiligenceSheet({
               <Shortcut href="https://msc.fema.gov/portal/home" label="Mapa FEMA de inundação" icon={Waves} hint="" />
               <Shortcut href={p.gis_url} label="Abrir GIS do condado" icon={MapIcon} hint="GIS não configurado para este condado" />
               <Shortcut href={p.satellite_url} label="Satélite / GPS" icon={Satellite} hint="Sem coordenadas" />
-              <Shortcut href={p.direct_buy_url ?? p.portal_buy_url} label="Portal oficial de compra" icon={ShoppingCart} hint="Sem link de compra" />
+              {p.source_detail_url && <Shortcut href={p.source_detail_url} label="Ver lote na fonte" icon={ExternalLink} hint="" />}
+              {(() => {
+                const b = buyLink(p);
+                return b.generic ? (
+                  <Shortcut href={b.href} label="Comprar/Aplicar" icon={ShoppingCart} hint="" tip="Link genérico: Parcel ID copiado" onClick={() => copyParcel(p.parcel_id)} />
+                ) : (
+                  <Shortcut href={b.href} label="Comprar/Aplicar" icon={ShoppingCart} hint="Sem link de compra" />
+                );
+              })()}
             </section>
 
             <section className="mt-4 space-y-2">
