@@ -154,7 +154,7 @@ export function withDerived(p: Property): Property {
       p.latitude != null && p.longitude != null
         ? `https://www.google.com/maps/@${p.latitude},${p.longitude},18z/data=!3m1!1e3`
         : null,
-    est_margin: (p.target_sale_price ?? 0) - (p.otc_price ?? 0),
+    est_margin: p.target_sale_price == null ? null : p.target_sale_price - (p.otc_price ?? 0),
   };
 }
 

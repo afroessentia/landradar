@@ -49,8 +49,8 @@ export function buyLink(p: Property): { href: string | null; generic: boolean } 
 }
 
 export function Margin({ p }: { p: Property }) {
-  if (p.otc_price == null || p.est_margin == null) return <span className="text-muted-foreground">-</span>;
-  const pct = p.otc_price > 0 ? (p.est_margin / p.otc_price) * 100 : null;
+  if (p.est_margin == null) return <span className="text-muted-foreground">—</span>;
+  const pct = p.otc_price != null && p.otc_price > 0 ? (p.est_margin / p.otc_price) * 100 : null;
   return (
     <span className={cn("font-mono", p.est_margin >= 0 ? "text-primary" : "text-destructive")}>
       {p.est_margin < 0 ? "-" : ""}

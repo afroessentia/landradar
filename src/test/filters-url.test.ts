@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { changeFilters, filtersToSearch, searchToFilters, validateFilterSearch } from "@/lib/filters-url";
 
 describe("filtros na URL", () => {
-  it("sem parâmetros usa o padrão (preço 0 a 3000, sem rejeitado/vendido)", () => {
+  it("sem parâmetros usa o padrão (preço 0 a 1000, sem rejeitado/vendido)", () => {
     const f = searchToFilters(validateFilterSearch({}));
     expect(f.minPrice).toBe(0);
-    expect(f.maxPrice).toBe(3000);
+    expect(f.maxPrice).toBe(1000);
     expect(f.statuses).not.toContain("rejected");
     expect(f.statuses).not.toContain("sold");
     expect(filtersToSearch(f)).toEqual({});
@@ -41,8 +41,8 @@ import { activePricePreset, isPriceFiltered, pruneCounties } from "@/lib/filters
 const C1 = "11111111-1111-1111-1111-111111111111";
 const C2 = "22222222-2222-2222-2222-222222222222";
 describe("faixa de preço e condados", () => {
-  it("minPrice 0 e maxPrice 3000 não vão para a URL", () => {
-    expect(_fts({ ..._DF, minPrice: 0, maxPrice: 3000 })).toEqual({});
+  it("minPrice 0 e maxPrice 1000 não vão para a URL", () => {
+    expect(_fts({ ..._DF, minPrice: 0, maxPrice: 1000 })).toEqual({});
     expect(_fts({ ..._DF, minPrice: 1000, maxPrice: 2000 })).toEqual({ minPrice: 1000, maxPrice: 2000 });
   });
   it("atalhos de faixa ficam ativos só com valores exatos", () => {
@@ -66,7 +66,7 @@ describe("faixa de preço e condados", () => {
     expect(pruneCounties([C1, C2], [], list)).toEqual([C1, C2]);
   });
   it("faixa completa não filtra preço (lotes sem preço aparecem)", () => {
-    expect(isPriceFiltered(_DF)).toBe(false);
+    expect(isPriceFiltered({ minPrice: 0, maxPrice: 3000 })).toBe(false);
     expect(isPriceFiltered({ minPrice: 0, maxPrice: 600 })).toBe(true);
     expect(isPriceFiltered({ minPrice: 50, maxPrice: 3000 })).toBe(true);
   });

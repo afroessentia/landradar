@@ -98,7 +98,7 @@ export const DEFAULT_FILTERS: PropertyFilters = {
   states: [],
   counties: [],
   minPrice: 0,
-  maxPrice: 3000,
+  maxPrice: 1000,
   minAcreage: 0,
   onlyWithGps: false,
   statuses: ALL_STATUSES.filter((s) => s !== "rejected" && s !== "sold"),
