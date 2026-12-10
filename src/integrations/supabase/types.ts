@@ -21,6 +21,7 @@ export type Database = {
           gis_url_template: string | null
           id: string
           is_active: boolean
+          last_synced_at: string | null
           phase: string
           portal_buy_url: string | null
           state: Database["public"]["Enums"]["us_state"]
@@ -32,6 +33,7 @@ export type Database = {
           gis_url_template?: string | null
           id?: string
           is_active?: boolean
+          last_synced_at?: string | null
           phase?: string
           portal_buy_url?: string | null
           state: Database["public"]["Enums"]["us_state"]
@@ -42,6 +44,7 @@ export type Database = {
           gis_url_template?: string | null
           id?: string
           is_active?: boolean
+          last_synced_at?: string | null
           phase?: string
           portal_buy_url?: string | null
           state?: Database["public"]["Enums"]["us_state"]
@@ -64,6 +67,7 @@ export type Database = {
           favorite: boolean
           fees_estimate: number
           id: string
+          last_seen_at: string | null
           latitude: number | null
           legal_description: string | null
           longitude: number | null
@@ -98,6 +102,7 @@ export type Database = {
           favorite?: boolean
           fees_estimate?: number
           id?: string
+          last_seen_at?: string | null
           latitude?: number | null
           legal_description?: string | null
           longitude?: number | null
@@ -131,6 +136,7 @@ export type Database = {
           favorite?: boolean
           fees_estimate?: number
           id?: string
+          last_seen_at?: string | null
           latitude?: number | null
           legal_description?: string | null
           longitude?: number | null
@@ -199,6 +205,8 @@ export type Database = {
           fees_estimate: number | null
           gis_url: string | null
           id: string | null
+          last_seen_at: string | null
+          last_synced_at: string | null
           latitude: number | null
           legal_description: string | null
           longitude: number | null

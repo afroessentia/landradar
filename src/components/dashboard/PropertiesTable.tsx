@@ -35,6 +35,18 @@ import { ALL_STATUSES, type Property, type PropertyFilters, type PropertySortBy,
 const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
 export const place = (p: Property) => `${p.state ?? "—"} · ${p.county ?? p.county_name ?? "—"}`;
 
+/** Lote não apareceu na última sincronização do condado. */
+export function maybeUnavailable(p: Property): boolean {
+  return !!p.last_synced_at && !!p.last_seen_at && new Date(p.last_seen_at) < new Date(p.last_synced_at);
+}
+
+export function UnavailableBadge({ p }: { p: Property }) {
+  if (!maybeUnavailable(p)) return null;
+  return (
+    <span className="ml-1 rounded border border-destructive/50 px-1 py-0 text-[10px] text-destructive">possivelmente indisponível</span>
+  );
+}
+
 export function copyParcel(id: string) {
   navigator.clipboard
     .writeText(id)
@@ -371,7 +383,7 @@ export function PropertiesTable({
                 className="h-11 cursor-pointer border-b border-border last:border-b-0 hover:bg-muted/30"
               >
                 <td className="px-2"><FavStar p={p} onToggle={() => toggleFav(p)} /></td>
-                <td className="whitespace-nowrap px-2 text-foreground">{place(p)}</td>
+                <td className="whitespace-nowrap px-2 text-foreground">{place(p)}<UnavailableBadge p={p} /></td>
                 <td className="px-2">
                   <button
                     type="button"
@@ -408,6 +420,7 @@ export function PropertiesTable({
               <div className="flex min-w-0 items-center gap-1">
                 <FavStar p={p} onToggle={() => toggleFav(p)} />
                 <span className="truncate text-sm text-foreground">{place(p)}</span>
+                <UnavailableBadge p={p} />
               </div>
               <StatusSelect p={p} onChange={(s) => changeStatus(p, s)} />
             </div>

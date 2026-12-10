@@ -59,6 +59,8 @@ export interface Property {
   longitude: number | null;
   direct_buy_url: string | null;
   source_detail_url: string | null;
+  last_seen_at: string | null;
+  last_synced_at: string | null;
   status: PropertyStatus;
   rejection_reason: string | null;
   due_diligence_checklist: DueDiligenceChecklist;

@@ -76,6 +76,22 @@ async function fetchProperties(f: PropertyFilters): Promise<PropertiesResult> {
   };
 }
 
+/** Todos os lotes que batem com os filtros (sem paginação), para exportar. */
+export async function fetchAllProperties(f: PropertyFilters): Promise<Property[]> {
+  const all: Property[] = [];
+  for (let from = 0; ; from += 1000) {
+    let q = applyBaseFilters(db.from("v_properties").select("*"), f);
+    if (isPriceFiltered(f)) q = q.gte("total_cost", f.minPrice).lte("total_cost", f.maxPrice);
+    const { data, error } = await q
+      .order(f.sortBy, { ascending: f.sortDir === "asc", nullsFirst: false })
+      .order("id", { ascending: true })
+      .range(from, from + 999);
+    if (error) throw error;
+    all.push(...((data ?? []) as Property[]));
+    if (!data || data.length < 1000) return all;
+  }
+}
+
 function useErrorToast(error: unknown, context: string) {
   useEffect(() => {
     if (error) toastDbError(error, context);

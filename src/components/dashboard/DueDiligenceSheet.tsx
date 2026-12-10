@@ -20,7 +20,7 @@ import {
   type PropertyPatch,
   type PropertyStatus,
 } from "@/types/property";
-import { Margin, Price, StatusSelect, copyParcel, place, buyLink } from "@/components/dashboard/PropertiesTable";
+import { Margin, Price, StatusSelect, copyParcel, place, UnavailableBadge, buyLink } from "@/components/dashboard/PropertiesTable";
 
 const ITEMS: { key: keyof DueDiligenceChecklist; label: string; reject: RejectionReason }[] = [
   { key: "road_access", label: "Acesso legal por estrada", reject: "no_legal_road_access" },
@@ -304,7 +304,7 @@ export function DueDiligenceSheet({
         {p && (
           <TooltipProvider delayDuration={200}>
             <SheetHeader className="space-y-1 text-left">
-              <SheetTitle className="text-base">{place(p)}</SheetTitle>
+              <SheetTitle className="text-base">{place(p)}<UnavailableBadge p={p} /></SheetTitle>
               <SheetDescription asChild>
                 <button type="button" onClick={() => copyParcel(p.parcel_id)} className="text-left font-mono text-xs hover:text-primary" title="Copiar Parcel ID">
                   {p.parcel_id}

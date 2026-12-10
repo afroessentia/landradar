@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
-import { Search, X } from "lucide-react";
+import { Download, Search, X } from "lucide-react";
+import { toast } from "sonner";
+import { exportCsv } from "@/lib/csv-export";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
-import { useCounties } from "@/hooks/use-properties";
+import { fetchAllProperties, useCounties } from "@/hooks/use-properties";
 import { ALL_STATES, PRICE_MAX, PRICE_MIN, PRICE_PRESETS, activePricePreset, pruneCounties, visiblePhases } from "@/lib/filters-url";
 import { STATE_NAMES, STATUS_META } from "@/lib/status";
 import { cn } from "@/lib/utils";
@@ -35,6 +37,7 @@ export function FiltersPanel({
   onChange: (patch: Partial<PropertyFilters>) => void;
   onReset: () => void;
 }) {
+  const [exporting, setExporting] = useState(false);
   // Busca com debounce de 300ms
   const [q, setQ] = useState(filters.search);
   useEffect(() => setQ(filters.search), [filters.search]);
@@ -224,6 +227,26 @@ export function FiltersPanel({
 
       <Button variant="outline" size="sm" className="h-8 w-full" onClick={onReset}>
         <X className="h-4 w-4" /> Limpar filtros
+      </Button>
+      <Button
+        variant="outline"
+        size="sm"
+        className="h-8 w-full"
+        disabled={exporting}
+        onClick={async () => {
+          setExporting(true);
+          try {
+            const rows = await fetchAllProperties(filters);
+            exportCsv(rows);
+            toast.success(`${rows.length} lotes exportados`);
+          } catch {
+            toast.error("Não foi possível exportar o CSV");
+          } finally {
+            setExporting(false);
+          }
+        }}
+      >
+        <Download className="h-4 w-4" /> {exporting ? "Exportando..." : "Exportar CSV"}
       </Button>
     </div>
   );
