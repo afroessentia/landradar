@@ -23,4 +23,16 @@ describe("campos da Due Diligence", () => {
     const p = withDerived({ latitude: 30, longitude: -85, otc_price: 500, target_sale_price: null } as any);
     expect(p.satellite_url).toContain("30,-85");
   });
+  it("custo total usa oferta, taxas e reserva; margem desconta o custo total", () => {
+    const p = withDerived({
+      otc_price: 500,
+      estimated_price: 450,
+      offer_price: 400,
+      fees_estimate: 50,
+      quiet_title_reserve: 25,
+      target_sale_price: 1990,
+    } as any);
+    expect(p.total_cost).toBe(475);
+    expect(p.est_margin).toBe(1515);
+  });
 });

@@ -43,6 +43,13 @@
       "when": 1796813434257,
       "tag": "0005_target_price_no_default_margin_null",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796902118734,
+      "tag": "0006_add_real_pricing_and_county",
+      "breakpoints": true
     }
   ]
 }

@@ -51,72 +51,102 @@ export type Database = {
       otc_properties: {
         Row: {
           acreage: number | null
+          assessed_market_value: number | null
+          comps_high: number | null
+          comps_low: number | null
+          comps_notes: string | null
+          county: string | null
           county_state_id: string
           created_at: string
           direct_buy_url: string | null
           due_diligence_checklist: NonNullable<Json>
+          estimated_price: number | null
           favorite: boolean
+          fees_estimate: number
           id: string
           latitude: number | null
           legal_description: string | null
           longitude: number | null
           marketing_copy_generated: string | null
           notes: string | null
+          offer_price: number | null
           otc_price: number | null
           parcel_id: string
+          quiet_title_reserve: number
           raw_payload: Json | null
           rejection_reason: string | null
           source_detail_url: string | null
           status: Database["public"]["Enums"]["property_status"]
           subdivision: string | null
           target_sale_price: number | null
+          taxes_owed: number | null
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           acreage?: number | null
+          assessed_market_value?: number | null
+          comps_high?: number | null
+          comps_low?: number | null
+          comps_notes?: string | null
+          county?: string | null
           county_state_id: string
           created_at?: string
           direct_buy_url?: string | null
           due_diligence_checklist?: NonNullable<Json>
+          estimated_price?: number | null
           favorite?: boolean
+          fees_estimate?: number
           id?: string
           latitude?: number | null
           legal_description?: string | null
           longitude?: number | null
           marketing_copy_generated?: string | null
           notes?: string | null
+          offer_price?: number | null
           otc_price?: number | null
           parcel_id: string
+          quiet_title_reserve?: number
           raw_payload?: Json | null
           rejection_reason?: string | null
           source_detail_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
           subdivision?: string | null
           target_sale_price?: number | null
+          taxes_owed?: number | null
           updated_at?: string
         }
         Update: {
           acreage?: number | null
+          assessed_market_value?: number | null
+          comps_high?: number | null
+          comps_low?: number | null
+          comps_notes?: string | null
+          county?: string | null
           county_state_id?: string
           created_at?: string
           direct_buy_url?: string | null
           due_diligence_checklist?: NonNullable<Json>
+          estimated_price?: number | null
           favorite?: boolean
+          fees_estimate?: number
           id?: string
           latitude?: number | null
           legal_description?: string | null
           longitude?: number | null
           marketing_copy_generated?: string | null
           notes?: string | null
+          offer_price?: number | null
           otc_price?: number | null
           parcel_id?: string
+          quiet_title_reserve?: number
           raw_payload?: Json | null
           rejection_reason?: string | null
           source_detail_url?: string | null
           status?: Database["public"]["Enums"]["property_status"]
           subdivision?: string | null
           target_sale_price?: number | null
+          taxes_owed?: number | null
           updated_at?: string
         }
         Relationships: [
@@ -153,13 +183,20 @@ export type Database = {
       v_properties: {
         Row: {
           acreage: number | null
+          assessed_market_value: number | null
+          comps_high: number | null
+          comps_low: number | null
+          comps_notes: string | null
+          county: string | null
           county_name: string | null
           county_state_id: string | null
           created_at: string | null
           direct_buy_url: string | null
           due_diligence_checklist: Json | null
           est_margin: number | null
+          estimated_price: number | null
           favorite: boolean | null
+          fees_estimate: number | null
           gis_url: string | null
           id: string | null
           latitude: number | null
@@ -167,10 +204,12 @@ export type Database = {
           longitude: number | null
           marketing_copy_generated: string | null
           notes: string | null
+          offer_price: number | null
           otc_price: number | null
           parcel_id: string | null
           phase: string | null
           portal_buy_url: string | null
+          quiet_title_reserve: number | null
           raw_payload: Json | null
           rejection_reason: string | null
           satellite_url: string | null
@@ -179,6 +218,8 @@ export type Database = {
           status: Database["public"]["Enums"]["property_status"] | null
           subdivision: string | null
           target_sale_price: number | null
+          taxes_owed: number | null
+          total_cost: number | null
           updated_at: string | null
         }
         ComputedFields: never

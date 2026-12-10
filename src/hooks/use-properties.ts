@@ -44,7 +44,7 @@ function applyBaseFilters(q: any, f: PropertyFilters) {
 export interface PropertiesResult {
   rows: Property[];
   total: number;
-  /** lotes sem preço (otc_price nulo) que ficaram de fora pelo filtro de preço máximo */
+  /** lotes sem custo total que ficaram de fora pelo filtro de preço máximo */
   excludedWithoutPrice: number;
 }
 
@@ -54,7 +54,7 @@ async function fetchProperties(f: PropertyFilters): Promise<PropertiesResult> {
 
   let q = applyBaseFilters(db.from("v_properties").select("*", { count: "exact" }), f);
   const priced = isPriceFiltered(f);
-  if (priced) q = q.gte("otc_price", f.minPrice).lte("otc_price", f.maxPrice);
+  if (priced) q = q.gte("total_cost", f.minPrice).lte("total_cost", f.maxPrice);
   q = q
     .order(f.sortBy, { ascending: f.sortDir === "asc", nullsFirst: false })
     .order("id", { ascending: true })
@@ -63,7 +63,7 @@ async function fetchProperties(f: PropertyFilters): Promise<PropertiesResult> {
   const noPrice = applyBaseFilters(
     db.from("v_properties").select("id", { count: "exact", head: true }),
     f,
-  ).is("otc_price", null);
+  ).is("total_cost", null);
 
   const [main, missing] = await Promise.all([q, priced ? noPrice : Promise.resolve({ count: 0, error: null })]);
   if (main.error) throw main.error;
@@ -146,15 +146,18 @@ export function useMetrics(showPending = false) {
   return query;
 }
 
-/** Recalcula os campos derivados da view (satellite_url, est_margin) no cache otimista. */
+/** Recalcula os campos derivados da view (satellite_url, total_cost, est_margin) no cache otimista. */
 export function withDerived(p: Property): Property {
+  const baseCost = p.offer_price ?? p.estimated_price ?? p.otc_price;
+  const totalCost = baseCost == null ? null : baseCost + p.fees_estimate + p.quiet_title_reserve;
   return {
     ...p,
     satellite_url:
       p.latitude != null && p.longitude != null
         ? `https://www.google.com/maps/@${p.latitude},${p.longitude},18z/data=!3m1!1e3`
         : null,
-    est_margin: p.target_sale_price == null ? null : p.target_sale_price - (p.otc_price ?? 0),
+    total_cost: totalCost,
+    est_margin: p.target_sale_price == null || totalCost == null ? null : p.target_sale_price - totalCost,
   };
 }
 

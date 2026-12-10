@@ -33,7 +33,7 @@ import { cn } from "@/lib/utils";
 import { ALL_STATUSES, type Property, type PropertyFilters, type PropertySortBy, type PropertyStatus } from "@/types/property";
 
 const usd = (n: number) => `$${n.toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
-export const place = (p: Property) => `${p.state ?? "—"} · ${p.county_name ?? "—"}`;
+export const place = (p: Property) => `${p.state ?? "—"} · ${p.county ?? p.county_name ?? "—"}`;
 
 export function copyParcel(id: string) {
   navigator.clipboard
@@ -61,10 +61,10 @@ export function Margin({ p }: { p: Property }) {
 }
 
 export function Price({ p }: { p: Property }) {
-  return p.otc_price == null ? (
+  return p.total_cost == null ? (
     <span className="text-muted-foreground">sem preço</span>
   ) : (
-    <span className="font-mono">{usd(p.otc_price)}</span>
+    <span className="font-mono">{usd(p.total_cost)}</span>
   );
 }
 
@@ -357,7 +357,7 @@ export function PropertiesTable({
               <th className="sticky top-0 z-10 bg-card px-2 text-left font-medium">Estado / Condado</th>
               <th className="sticky top-0 z-10 bg-card px-2 text-left font-medium">Parcel ID</th>
               <SortHead label="Acres" col="acreage" filters={filters} onSort={sort} />
-              <SortHead label="Preço OTC" col="otc_price" filters={filters} onSort={sort} />
+              <SortHead label="Custo total" col="otc_price" filters={filters} onSort={sort} />
               <SortHead label="Margem est." col="est_margin" filters={filters} onSort={sort} />
               <th className="sticky top-0 z-10 bg-card px-2 text-left font-medium">Status</th>
               <th className="sticky top-0 z-10 bg-card px-2 text-left font-medium">Ações</th>

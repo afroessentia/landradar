@@ -392,8 +392,30 @@ export function DueDiligenceSheet({
                 <Field id="dd-lng" label="Longitude" kind="number" value={p.longitude} validate={validators.longitude}
                   onSave={(v, r) => save({ longitude: v }, r, "Longitude salva")} />
               </div>
+              <div className="grid grid-cols-2 gap-2">
+                <Field id="dd-assessed" label="Valor de mercado avaliado ($)" kind="number" value={p.assessed_market_value}
+                  onSave={(v, r) => save({ assessed_market_value: v }, r, "Valor avaliado salvo")} />
+                <Field id="dd-taxes" label="Impostos devidos ($)" kind="number" value={p.taxes_owed}
+                  onSave={(v, r) => save({ taxes_owed: v }, r, "Impostos salvos")} />
+                <Field id="dd-estimated" label="Preço estimado ($)" kind="number" value={p.estimated_price}
+                  onSave={(v, r) => save({ estimated_price: v }, r, "Preço estimado salvo")} />
+                <Field id="dd-offer" label="Preço da oferta ($)" kind="number" value={p.offer_price}
+                  onSave={(v, r) => save({ offer_price: v }, r, "Oferta salva")} />
+                <Field id="dd-fees" label="Taxas estimadas ($)" kind="number" value={p.fees_estimate}
+                  onSave={(v, r) => save({ fees_estimate: v }, r, "Taxas salvas")} />
+                <Field id="dd-quiet-title" label="Reserva quiet title ($)" kind="number" value={p.quiet_title_reserve}
+                  onSave={(v, r) => save({ quiet_title_reserve: v }, r, "Reserva salva")} />
+                <Field id="dd-comps-low" label="Comparável mínimo ($)" kind="number" value={p.comps_low}
+                  onSave={(v, r) => save({ comps_low: v }, r, "Comparável mínimo salvo")} />
+                <Field id="dd-comps-high" label="Comparável máximo ($)" kind="number" value={p.comps_high}
+                  onSave={(v, r) => save({ comps_high: v }, r, "Comparável máximo salvo")} />
+              </div>
               <Field id="dd-target" label="Preço alvo de venda ($)" kind="number" value={p.target_sale_price} validate={validators.target_sale_price}
                 onSave={(v, r) => save({ target_sale_price: v }, r, "Preço alvo salvo")} />
+              <Field id="dd-county" label="Condado" kind="text" value={p.county}
+                onSave={(v, r) => save({ county: v }, r, "Condado salvo")} />
+              <Field id="dd-comps-notes" label="Notas dos comparáveis" kind="text" textarea value={p.comps_notes}
+                onSave={(v, r) => save({ comps_notes: v }, r, "Notas dos comparáveis salvas")} />
               <Field id="dd-url" label="Link direto de compra" kind="text" placeholder="https://" value={p.direct_buy_url} validate={validators.direct_buy_url}
                 onSave={(v, r) => save({ direct_buy_url: v }, r, "Link salvo")} />
               <Field id="dd-notes" label="Notas" kind="text" textarea value={p.notes}

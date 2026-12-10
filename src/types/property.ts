@@ -44,6 +44,17 @@ export interface Property {
   acreage: number | null;
   otc_price: number | null;
   target_sale_price: number | null;
+  assessed_market_value: number | null;
+  taxes_owed: number | null;
+  estimated_price: number | null;
+  offer_price: number | null;
+  fees_estimate: number;
+  quiet_title_reserve: number;
+  comps_low: number | null;
+  comps_high: number | null;
+  comps_notes: string | null;
+  county: string | null;
+  total_cost: number | null;
   latitude: number | null;
   longitude: number | null;
   direct_buy_url: string | null;
@@ -127,6 +138,16 @@ export type PropertyPatch = Partial<
     | "favorite"
     | "notes"
     | "target_sale_price"
+    | "assessed_market_value"
+    | "taxes_owed"
+    | "estimated_price"
+    | "offer_price"
+    | "fees_estimate"
+    | "quiet_title_reserve"
+    | "comps_low"
+    | "comps_high"
+    | "comps_notes"
+    | "county"
     | "latitude"
     | "longitude"
     | "direct_buy_url"
