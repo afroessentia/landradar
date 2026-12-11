@@ -8,7 +8,13 @@ import {
   joinAd,
 } from "@/lib/ad-generator";
 import type { Property } from "@/types/property";
-import { EMPTY_CHECKLIST } from "@/types/property";
+import { EMPTY_CHECKLIST, type ChecklistKey, type ChecklistState } from "@/types/property";
+
+const ck = (m: Partial<Record<ChecklistKey, ChecklistState>>) => {
+  const c = { ...EMPTY_CHECKLIST };
+  for (const [k, st] of Object.entries(m)) c[k as ChecklistKey] = { state: st as ChecklistState, note: null };
+  return c;
+};
 
 const base = {
   acreage: 0.5,
@@ -26,7 +32,7 @@ describe("generateAd", () => {
     const adNull = generateAd({ ...base, checklist: { ...EMPTY_CHECKLIST } });
     const adFalse = generateAd({
       ...base,
-      checklist: { road_access: false, flood_zone: false, zoning: false, tax_status: false },
+      checklist: ck({ road_access: "fail", flood_zone: "fail", zoning: "fail", tax_status: "fail" }),
     });
     for (const ad of [adNull, adFalse]) {
       for (const line of Object.values(ASSERTION_LINES)) {
@@ -38,7 +44,7 @@ describe("generateAd", () => {
   it("os três itens true geram as três linhas", () => {
     const ad = generateAd({
       ...base,
-      checklist: { road_access: true, flood_zone: true, zoning: null, tax_status: true },
+      checklist: ck({ road_access: "ok", flood_zone: "ok", tax_status: "ok" }),
     });
     expect(ad.body).toContain(ASSERTION_LINES.road_access);
     expect(ad.body).toContain(ASSERTION_LINES.flood_zone);
@@ -79,7 +85,7 @@ describe("generateAd", () => {
   it("nunca afirma zoneamento", () => {
     const ad = generateAd({
       ...base,
-      checklist: { road_access: true, flood_zone: true, zoning: true, tax_status: true },
+      checklist: ck({ road_access: "ok", flood_zone: "ok", zoning: "ok", tax_status: "ok" }),
     });
     expect(ad.body).not.toMatch(/buildable|zoned residential/i);
   });
@@ -94,14 +100,14 @@ describe("joinAd / splitAd", () => {
 
 describe("checklistMismatch", () => {
   it("detecta divergência entre texto salvo e checklist atual", () => {
-    const ad = generateAd({ ...base, checklist: { ...EMPTY_CHECKLIST, road_access: true } });
+    const ad = generateAd({ ...base, checklist: ck({ road_access: "ok" }) });
     const text = joinAd(ad.title, ad.body);
     // checklist atual igual ao da geração: sem divergência
-    expect(checklistMismatch(text, { ...EMPTY_CHECKLIST, road_access: true })).toBe(false);
+    expect(checklistMismatch(text, ck({ road_access: "ok" }))).toBe(false);
     // item desmarcado depois: divergência
     expect(checklistMismatch(text, { ...EMPTY_CHECKLIST })).toBe(true);
     // item marcado depois: divergência
-    expect(checklistMismatch(text, { ...EMPTY_CHECKLIST, road_access: true, flood_zone: true })).toBe(true);
+    expect(checklistMismatch(text, ck({ road_access: "ok", flood_zone: "ok" }))).toBe(true);
   });
 });
 

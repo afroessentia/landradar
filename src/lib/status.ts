@@ -50,14 +50,24 @@ export const statusLabel = (s: PropertyStatus | null | undefined) =>
   s ? (STATUS_META[s]?.label ?? s) : "—";
 
 export type RejectionReason =
-  | "wetland_fema"
+  | "wetland"
+  | "surviving_liens"
+  | "title_issue"
+  | "over_budget"
+  | "foreign_acreage_limit"
+  | "no_comps_margin"
   | "no_legal_road_access"
   | "steep_slope"
   | "landlocked"
   | "other";
 
 export const REJECTION_REASONS: { value: RejectionReason; label: string }[] = [
-  { value: "wetland_fema", label: "Área alagável (FEMA)" },
+  { value: "wetland", label: "Área úmida (wetland)" },
+  { value: "surviving_liens", label: "Dívidas que sobrevivem à venda" },
+  { value: "title_issue", label: "Problema no título" },
+  { value: "over_budget", label: "Acima do orçamento" },
+  { value: "foreign_acreage_limit", label: "Limite de área para estrangeiros" },
+  { value: "no_comps_margin", label: "Sem comparáveis / sem margem" },
   { value: "no_legal_road_access", label: "Sem acesso legal por estrada" },
   { value: "steep_slope", label: "Declive acentuado" },
   { value: "landlocked", label: "Sem saída (landlocked)" },

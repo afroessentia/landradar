@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Check, CircleHelp, Copy, ExternalLink, Map as MapIcon, Megaphone, Satellite, ShoppingCart, Waves, X } from "lucide-react";
+import { Copy, ExternalLink, Map as MapIcon, Megaphone, Satellite, ShoppingCart, Waves } from "lucide-react";
 import { toast } from "sonner";
 import { adInputFromProperty, checklistMismatch, generateAd, isPortalCounty, joinAd, splitAd } from "@/lib/ad-generator";
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,10 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { useUpdateProperty } from "@/hooks/use-properties";
 import type { RejectionReason } from "@/lib/status";
 import { cn } from "@/lib/utils";
+import { femaUrl, isReadyToBuy, resolveChecklist, STATE_LABEL, verifiedCount, WETLANDS_URL } from "@/lib/checklist";
 import {
-  EMPTY_CHECKLIST,
-  type ChecklistValue,
+  type ChecklistKey,
+  type ChecklistState,
   type DueDiligenceChecklist,
   type Property,
   type PropertyPatch,
@@ -22,16 +23,38 @@ import {
 } from "@/types/property";
 import { Margin, Price, StatusSelect, copyParcel, place, UnavailableBadge, buyLink } from "@/components/dashboard/PropertiesTable";
 
-const ITEMS: { key: keyof DueDiligenceChecklist; label: string; reject: RejectionReason }[] = [
-  { key: "road_access", label: "Acesso legal por estrada", reject: "no_legal_road_access" },
-  { key: "flood_zone", label: "Fora de várzea / FEMA", reject: "wetland_fema" },
-  { key: "zoning", label: "Zoneamento permite uso e revenda", reject: "other" },
-  { key: "tax_status", label: "Impostos conferidos", reject: "other" },
+const GROUPS: { title: string; items: { key: ChecklistKey; label: string; reject?: RejectionReason }[] }[] = [
+  {
+    title: "A. Terreno",
+    items: [
+      { key: "road_access", label: "Acesso por estrada", reject: "no_legal_road_access" },
+      { key: "visual_check", label: "Conferência visual (satélite/Street View: o terreno existe, sem ocupação)", reject: "other" },
+      { key: "zoning", label: "Zoneamento", reject: "other" },
+      { key: "flood_zone", label: "Zona de inundação FEMA" },
+      { key: "wetland", label: "Áreas úmidas", reject: "wetland" },
+    ],
+  },
+  {
+    title: "B. Jurídico",
+    items: [
+      { key: "title_chain", label: "Cadeia de título (escrituras e donos notificados)", reject: "title_issue" },
+      { key: "surviving_liens", label: "Dívidas que sobrevivem (code enforcement, IRS/federal, municipais)", reject: "surviving_liens" },
+      { key: "hoa", label: "HOA / condomínio", reject: "other" },
+      { key: "tax_status", label: "Situação dos impostos", reject: "other" },
+    ],
+  },
+  {
+    title: "C. Financeiro",
+    items: [
+      { key: "comps", label: "Comparáveis vendidos", reject: "no_comps_margin" },
+      { key: "budget_ok", label: "Dentro do orçamento (automático)", reject: "over_budget" },
+    ],
+  },
 ];
+const ITEMS = GROUPS.flatMap((g) => g.items);
+const STATES: ChecklistState[] = ["ok", "alert", "fail", "unchecked"];
 
 const READY_OR_LATER: PropertyStatus[] = ["ready_to_buy", "purchased", "listed_for_sale", "sold"];
-
-const next = (v: ChecklistValue): ChecklistValue => (v === null ? true : v === true ? false : null);
 
 /** Funções de validação dos campos editáveis (retornam mensagem de erro ou null). */
 export const validators = {
@@ -279,9 +302,13 @@ export function DueDiligenceSheet({
   onReject: (preset: RejectionReason) => void;
 }) {
   const update = useUpdateProperty();
-  const checklist: DueDiligenceChecklist = { ...EMPTY_CHECKLIST, ...(p?.due_diligence_checklist ?? {}) };
-  const approved = ITEMS.filter((i) => checklist[i.key] === true).length;
-  const failed = ITEMS.find((i) => checklist[i.key] === false);
+  const checklist: DueDiligenceChecklist = resolveChecklist(p?.due_diligence_checklist, {
+    total_cost: p?.total_cost ?? null,
+    est_margin: p?.est_margin ?? null,
+  });
+  const verified = verifiedCount(checklist);
+  const ready = isReadyToBuy(checklist);
+  const failed = ITEMS.find((i) => checklist[i.key].state === "fail");
 
   function save(patch: PropertyPatch, revert?: () => void, okMsg?: string) {
     if (!p) return;
@@ -294,8 +321,10 @@ export function DueDiligenceSheet({
     );
   }
 
-  function cycle(key: keyof DueDiligenceChecklist) {
-    save({ due_diligence_checklist: { ...checklist, [key]: next(checklist[key]) } });
+  function setItem(key: ChecklistKey, patch: Partial<DueDiligenceChecklist[ChecklistKey]>) {
+    let item = { ...checklist[key], ...patch };
+    if (key === "flood_zone" && item.state === "fail") item = { ...item, state: "alert" };
+    save({ due_diligence_checklist: { ...checklist, [key]: item } });
   }
 
   return (
@@ -323,49 +352,91 @@ export function DueDiligenceSheet({
             </div>
 
             {/* Sugestões (o usuário sempre confirma) */}
-            {approved === 4 && !READY_OR_LATER.includes(p.status) && (
+            {ready && !READY_OR_LATER.includes(p.status) && (
               <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-primary/40 bg-primary/10 p-2 text-xs">
                 <span>Todos os itens aprovados.</span>
                 <Button size="sm" className="h-7" onClick={() => onStatus("ready_to_buy")}>Mover para Pronto p/ comprar</Button>
               </div>
             )}
-            {failed && p.status !== "rejected" && (
+            {failed && failed.reject && p.status !== "rejected" && (
               <div className="mt-3 flex items-center justify-between gap-2 rounded-md border border-destructive/40 bg-destructive/10 p-2 text-xs">
                 <span>Há item reprovado.</span>
-                <Button size="sm" variant="destructive" className="h-7" onClick={() => onReject(failed.reject)}>Rejeitar este lote</Button>
+                <Button size="sm" variant="destructive" className="h-7" onClick={() => failed.reject && onReject(failed.reject)}>Rejeitar este lote</Button>
               </div>
             )}
 
             <section className="mt-4 space-y-2">
               <div className="flex items-center justify-between text-[11px] uppercase tracking-wider text-muted-foreground">
                 <span>Checklist</span>
-                <span className="font-mono normal-case text-foreground">{approved}/4 aprovados</span>
+                <span className="font-mono normal-case text-foreground">{verified}/11 verificados</span>
               </div>
-              <Progress value={(approved / 4) * 100} className="h-1.5" />
-              <div className="space-y-1">
-                {ITEMS.map((i) => {
-                  const v = checklist[i.key];
-                  const Icon = v === true ? Check : v === false ? X : CircleHelp;
-                  return (
-                    <button
-                      key={i.key}
-                      type="button"
-                      onClick={() => cycle(i.key)}
-                      className={cn(
-                        "flex w-full items-center gap-2 rounded border px-2 py-1.5 text-left text-xs transition-colors",
-                        v === true && "border-primary/50 bg-primary/10 text-primary",
-                        v === false && "border-destructive/50 bg-destructive/10 text-destructive",
-                        v === null && "border-border text-muted-foreground hover:bg-muted/30",
-                      )}
-                      aria-label={`${i.label}: ${v === true ? "OK" : v === false ? "reprovado" : "não verificado"}`}
-                    >
-                      <Icon className="h-4 w-4 shrink-0" />
-                      <span className="flex-1">{i.label}</span>
-                      <span className="text-[10px] uppercase">{v === true ? "OK" : v === false ? "Reprovado" : "Não verificado"}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <Progress value={(verified / 11) * 100} className="h-1.5" />
+              {GROUPS.map((g) => (
+                <div key={g.title} className="space-y-1">
+                  <div className="pt-1 text-[11px] font-medium text-muted-foreground">{g.title}</div>
+                  {g.items.map((i) => {
+                    const item = checklist[i.key];
+                    const v = item.state;
+                    const auto = i.key === "budget_ok";
+                    const link = i.key === "flood_zone" ? femaUrl(p) : i.key === "wetland" ? WETLANDS_URL : null;
+                    return (
+                      <div
+                        key={i.key}
+                        className={cn(
+                          "space-y-1 rounded border px-2 py-1.5 text-xs",
+                          v === "ok" && "border-primary/50 bg-primary/10",
+                          v === "alert" && "border-status-dd/50 bg-status-dd/10",
+                          v === "fail" && "border-destructive/50 bg-destructive/10",
+                          v === "unchecked" && "border-border",
+                        )}
+                      >
+                        <div className="flex items-start gap-2">
+                          <span className="flex-1">
+                            {i.label}
+                            {i.key === "comps" && (
+                              <span className="ml-1 font-mono text-muted-foreground">
+                                ({p.comps_low ?? "—"}–{p.comps_high ?? "—"})
+                              </span>
+                            )}
+                            {link && (
+                              <a href={link} target="_blank" rel="noopener noreferrer" className="ml-1 inline-flex items-center text-primary hover:underline">
+                                <ExternalLink className="h-3 w-3" />
+                              </a>
+                            )}
+                          </span>
+                          {auto ? (
+                            <span className="shrink-0 text-[10px] uppercase">{STATE_LABEL[v]}</span>
+                          ) : (
+                            <select
+                              aria-label={i.label}
+                              value={v}
+                              onChange={(e) => setItem(i.key, { state: e.target.value as ChecklistState })}
+                              className="h-6 shrink-0 rounded border border-border bg-background px-1 text-[11px]"
+                            >
+                              {STATES.filter((s) => !(i.key === "flood_zone" && s === "fail")).map((s) => (
+                                <option key={s} value={s}>{STATE_LABEL[s]}</option>
+                              ))}
+                            </select>
+                          )}
+                        </div>
+                        {!auto && (
+                          <Input
+                            key={`${p.id}-${i.key}-${item.note ?? ""}`}
+                            defaultValue={item.note ?? ""}
+                            placeholder="Nota (opcional)"
+                            aria-label={`Nota: ${i.label}`}
+                            className="h-6 text-[11px]"
+                            onBlur={(e) => {
+                              const note = e.target.value.trim() || null;
+                              if (note !== item.note) setItem(i.key, { note });
+                            }}
+                          />
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </section>
 
             <section className="mt-4 space-y-1.5">

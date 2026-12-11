@@ -67,7 +67,7 @@ export function generateAd(input: AdInput): AdOutput {
     : `${input.county_name} County ${input.state}`;
 
   const assertions = (Object.keys(ASSERTION_LINES) as (keyof typeof ASSERTION_LINES)[])
-    .filter((k) => input.checklist[k] === true)
+    .filter((k) => input.checklist[k]?.state === "ok")
     .map((k) => ASSERTION_LINES[k]);
 
   const title = `${acres} ${acresWord} in ${location} | $${price} Cash | GPS Coordinates Included`;
@@ -114,7 +114,7 @@ export function splitAd(text: string): { title: string; body: string } {
 export function checklistMismatch(savedText: string, checklist: DueDiligenceChecklist): boolean {
   if (!savedText.trim()) return false;
   return (Object.keys(ASSERTION_LINES) as (keyof typeof ASSERTION_LINES)[]).some(
-    (k) => savedText.includes(ASSERTION_LINES[k]) !== (checklist[k] === true),
+    (k) => savedText.includes(ASSERTION_LINES[k]) !== (checklist[k]?.state === "ok"),
   );
 }
 

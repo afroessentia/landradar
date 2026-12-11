@@ -7,7 +7,7 @@ import {
   type UsState,
 } from "@/types/property";
 
-export const SORTABLE: PropertySortBy[] = ["est_margin", "otc_price", "acreage", "created_at"];
+export const SORTABLE: PropertySortBy[] = ["est_margin", "total_cost", "acreage", "created_at"];
 export const ALL_STATES: UsState[] = ["MS", "FL", "AZ", "MI"];
 export const PRICE_MIN = 0;
 export const PRICE_MAX = 3000;

@@ -1,3 +1,4 @@
+import { resolveChecklist, verifiedCount } from "@/lib/checklist";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowDown,
@@ -44,6 +45,15 @@ export function UnavailableBadge({ p }: { p: Property }) {
   if (!maybeUnavailable(p)) return null;
   return (
     <span className="ml-1 rounded border border-destructive/50 px-1 py-0 text-[10px] text-destructive">possivelmente indisponível</span>
+  );
+}
+
+export function DDBadge({ p }: { p: Property }) {
+  const n = verifiedCount(resolveChecklist(p.due_diligence_checklist, p));
+  return (
+    <span className="ml-1 rounded border border-border px-1 py-0 font-mono text-[10px] text-muted-foreground" title="Itens de due diligence verificados">
+      {n}/11
+    </span>
   );
 }
 
@@ -369,7 +379,7 @@ export function PropertiesTable({
               <th className="sticky top-0 z-10 bg-card px-2 text-left font-medium">Estado / Condado</th>
               <th className="sticky top-0 z-10 bg-card px-2 text-left font-medium">Parcel ID</th>
               <SortHead label="Acres" col="acreage" filters={filters} onSort={sort} />
-              <SortHead label="Custo total" col="otc_price" filters={filters} onSort={sort} />
+              <SortHead label="Custo total" col="total_cost" filters={filters} onSort={sort} />
               <SortHead label="Margem est." col="est_margin" filters={filters} onSort={sort} />
               <th className="sticky top-0 z-10 bg-card px-2 text-left font-medium">Status</th>
               <th className="sticky top-0 z-10 bg-card px-2 text-left font-medium">Ações</th>
@@ -383,7 +393,7 @@ export function PropertiesTable({
                 className="h-11 cursor-pointer border-b border-border last:border-b-0 hover:bg-muted/30"
               >
                 <td className="px-2"><FavStar p={p} onToggle={() => toggleFav(p)} /></td>
-                <td className="whitespace-nowrap px-2 text-foreground">{place(p)}<UnavailableBadge p={p} /></td>
+                <td className="whitespace-nowrap px-2 text-foreground">{place(p)}<DDBadge p={p} /><UnavailableBadge p={p} /></td>
                 <td className="px-2">
                   <button
                     type="button"
@@ -420,6 +430,7 @@ export function PropertiesTable({
               <div className="flex min-w-0 items-center gap-1">
                 <FavStar p={p} onToggle={() => toggleFav(p)} />
                 <span className="truncate text-sm text-foreground">{place(p)}</span>
+                <DDBadge p={p} />
                 <UnavailableBadge p={p} />
               </div>
               <StatusSelect p={p} onChange={(s) => changeStatus(p, s)} />

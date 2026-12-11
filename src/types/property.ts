@@ -11,15 +11,30 @@ export type UsState = "MS" | "FL" | "AZ" | "MI";
 
 export type CountyPhase = "active" | "pending" | "phase2";
 
-/** null = não verificado */
-export type ChecklistValue = true | false | null;
+export type ChecklistState = "ok" | "alert" | "fail" | "unchecked";
 
-export interface DueDiligenceChecklist {
-  road_access: ChecklistValue;
-  flood_zone: ChecklistValue;
-  zoning: ChecklistValue;
-  tax_status: ChecklistValue;
+export interface ChecklistItem {
+  state: ChecklistState;
+  note: string | null;
 }
+
+export const CHECKLIST_KEYS = [
+  "road_access",
+  "visual_check",
+  "zoning",
+  "flood_zone",
+  "wetland",
+  "title_chain",
+  "surviving_liens",
+  "hoa",
+  "tax_status",
+  "comps",
+  "budget_ok",
+] as const;
+
+export type ChecklistKey = (typeof CHECKLIST_KEYS)[number];
+
+export type DueDiligenceChecklist = Record<ChecklistKey, ChecklistItem>;
 
 export interface County {
   id: string;
@@ -75,7 +90,7 @@ export interface Property {
   est_margin: number | null;
 }
 
-export type PropertySortBy = "est_margin" | "otc_price" | "acreage" | "created_at";
+export type PropertySortBy = "est_margin" | "total_cost" | "acreage" | "created_at";
 
 export interface PropertyFilters {
   states: UsState[];
@@ -124,12 +139,9 @@ export const DEFAULT_FILTERS: PropertyFilters = {
   pageSize: 50,
 };
 
-export const EMPTY_CHECKLIST: DueDiligenceChecklist = {
-  road_access: null,
-  flood_zone: null,
-  zoning: null,
-  tax_status: null,
-};
+export const EMPTY_CHECKLIST: DueDiligenceChecklist = Object.fromEntries(
+  CHECKLIST_KEYS.map((k) => [k, { state: "unchecked", note: null }]),
+) as DueDiligenceChecklist;
 
 export type PropertyPatch = Partial<
   Pick<
